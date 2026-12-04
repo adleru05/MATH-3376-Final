@@ -8,7 +8,10 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - about.qmd
+      - Data Preparation.qmd
+      - Exploratory Data Analysis.qmd
+      - Summary.qmd
+  
       
 
 format:
