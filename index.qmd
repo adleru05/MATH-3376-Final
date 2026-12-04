@@ -10,8 +10,12 @@ Add your intro section here
 # Packages Required
 
 Add your required package info/code here.
-```{r}
+```{r, message= FALSE}
+library(readr)
+library(tidyr)
 library(dplyr)
+library(ggplot2)
+library(plotly)
 ```
 
 # Data Preparation
@@ -46,6 +50,8 @@ partial_table_list[[6]] <- read.csv("https://raw.githubusercontent.com/adleru05/
 partial_table_list[[7]] <- read.csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/refs/heads/main/LEGO%20Minifigure%20Head%20IDs%201945%20to%202027/rebrickable_2022_2023_all_heads.csv")
 partial_table_list[[8]] <- read.csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/refs/heads/main/LEGO%20Minifigure%20Head%20IDs%201945%20to%202027/rebrickable_2024_all_heads.csv")
 partial_table_list[[9]] <- read.csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/refs/heads/main/LEGO%20Minifigure%20Head%20IDs%201945%20to%202027/rebrickable_2025_2027_all_heads.csv")
+heads <- read_csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/main/top_100_heads.csv")
+top_heads_100 <- heads
 
 head_info <- partial_table_list[[1]]
 for (i in 2:9) {
@@ -161,8 +167,147 @@ top_heads_100 <- inner_join(top_heads_100, img_urls_1)
 ```
 
 # Exploratory Data Analysis
+```{r}
+head(heads)
+dim(heads)
+names(heads)
+str(heads)
+```
 
-Add info/code related to exploratory data analysis. This would be the code you used to generate visualizations and summary statistics as well as narrative text that interprets and explains interesting features in the plots/statistics you generated.
+```{r}
+colSums(is.na(heads))
+
+sum(duplicated(heads))
+```
+
+
+```{r}
+summary(heads)
+statistics <- list(
+  Mean = mean,
+  Median = median,
+  SD = sd,
+  Min = min,
+  Max = max,
+  IQR = IQR
+)
+
+sapply(statistics, function(f) {
+  f(heads$total_copies)
+})
+```
+
+```{r}
+tapply(heads$total_copies, heads$emotion, mean)
+
+tapply(heads$total_copies, heads$emotion, median)
+
+tapply(heads$total_copies, heads$emotion, sd)
+```
+
+```{r}
+ggplot(heads, aes(x = total_copies)) +
+  geom_histogram(bins = 15, fill = "steelblue",
+                 color = "white") +
+  labs(
+    title = "Distribution of LEGO Head Copies",
+    x = "Total Copies",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+ggplot(heads, aes(x = emotion,
+                 y = total_copies,
+                 fill = emotion)) +
+  geom_boxplot() +
+  labs(
+    title = "Distribution of Copies by Emotion",
+    x = "Facial Expression",
+    y = "Total Copies"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45,
+                                   hjust = 1))
+```
+
+```{r}
+emotion_barplot <- top_heads_100 |>
+  filter(!is.na(emotion)) |>
+  ggplot(aes(x = emotion)) +
+    geom_bar() 
+ggplotly(emotion_barplot)
+```
+
+```{r}
+first_year_density <- top_heads_100 |>
+  filter(!is.na(emotion)) |>
+  ggplot(aes(x = first_year, fill = emotion))+
+  geom_density(alpha = 0.3)
+ggplotly(first_year_density)
+```
+
+```{r}
+last_year_density <- top_heads_100 |>
+  filter(!is.na(emotion)) |>
+  ggplot(aes(x = last_year, fill = emotion))+
+  geom_density(alpha = 0.3) 
+
+ggplotly(last_year_density)
+```
+
+```{r}
+years_plot <- top_heads_100 |> 
+  filter(!is.na(emotion)) |>
+  ggplot(aes(y = part_num, color = emotion)) +
+  geom_linerange(aes(xmin = first_year, xmax = last_year)) +
+  theme_minimal() +
+  labs(x = "years available",
+       y = "Part Number",
+       color = "Emotion",
+       title = "part number vs. years available, by emotion (it looks crazy i know)") +
+  theme(axis.text.y = element_blank())
+
+ggplotly(years_plot)
+```
+
+```{r}
+mean_years_by_emotion <- top_heads_100 |>
+  filter(!is.na(emotion)) |>
+  group_by(emotion) |>
+  summarize(
+    mean_first_year = mean(first_year),
+    mean_last_year = mean(last_year)
+  ) |> 
+  ggplot(aes(y = emotion)) +
+  geom_linerange(aes(xmin = mean_first_year, xmax = mean_last_year)) +
+  theme_minimal() +
+  labs(x = "Years Available",
+       y = "Emotion",
+       title = "mean first and last year by emotion") 
+
+ggplotly(mean_years_by_emotion)
+```
+
+```{r}
+median_years_by_emotion <- top_heads_100 |>
+  filter(!is.na(emotion)) |>
+  group_by(emotion) |>
+  summarize(
+    median_first_year = median(first_year),
+    median_last_year = median(last_year)
+  ) |> 
+  ggplot(aes(y = emotion)) +
+  geom_linerange(aes(xmin = median_first_year, xmax = median_last_year)) +
+  labs(x = "Years Available",
+       y = "Emotion",
+       title = "median first and last year by emotion") 
+
+
+ggplotly(median_years_by_emotion)
+```
+
 
 # Summary
 
