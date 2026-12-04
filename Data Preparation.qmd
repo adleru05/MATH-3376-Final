@@ -8,6 +8,8 @@ library(tidyr)
 library(dplyr)
 library(ggplot2)
 library(plotly)
+library(htmlwidgets)
+
 ```
 # Data Preparation
 
