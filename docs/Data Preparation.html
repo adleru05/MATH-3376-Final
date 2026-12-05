@@ -151,14 +151,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link active" data-scroll-target="#data-preparation">Data Preparation</a></li>
-  </ul>
-</nav>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -190,10 +184,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotly)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(htmlwidgets)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<section id="data-preparation" class="level1">
-<h1>Data Preparation</h1>
-<p>Add info/code related to data preparation. This would be the steps you performed to clean your data, maybe creating new variables, and putting it into a convenient, tidy form for data analysis in the next step.</p>
-<p>We begin by importing our data, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned for a future release [https://rebrickable.com/blog/974/new-sets-for-winter-2027/]. Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.</p>
+<p>We begin by importing our data, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned <a href="https://rebrickable.com/blog/974/new-sets-for-winter-2027/">for a future release</a>. Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.</p>
 <p>We also import <code>heads</code>, a dataframe with information on some of the most commonly-occuring minifigure heads. The import here ensures certain code chunks will run more smoothly, but we will show the construction of the <code>heads</code> dataframe shortly.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Import data</span></span>
@@ -234,18 +225,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  head_info <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(head_info, partial_table_list[[i]])} </span>
 <span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>head_info <span class="ot">&lt;-</span> head_info <span class="sc">|&gt;</span> <span class="fu">distinct</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>We started to investigate the LEGO Catalog database,a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site proves the following image which illustrates these relations across the dataset: https://rebrickable.com/static/img/diagrams/downloads_schema_v4.svg</p>
-<p>The highest level of the data has the <code>part_mappings</code>, <code>part_categories</code>, and <code>part_relationships</code> dataframes. <code>part_categories</code> gives names for functionally different within different LEGO lines. Different LEGO lines might includes products such as Duplo, Technic, etc. Each name <code>part_categories</code> might further specify the function of a piece. For example, some <code>names</code> in <code>part_categories</code> includes “Gear Parts”, “Transportation - Sea and Air”, or “Electronics.” Further, <code>part_categories</code> and <code>part_relationships</code> tell us how parts might be related, whether they are a print</p>
-<p>At this point, we understood that our analysis of the dataset would require a series of table joins. We decided to narrow down our question before going further so we could choose which variables to include and which parts we wanted to subset, since we have many rows and columns to work with. In fact, we have over 1.5 million rows in <code>inventory_parts</code> alone!</p>
-<p>We chose to</p>
+<p>We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site proves the following image which illustrates these relations across the dataset:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="downloads_schema_v4.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Schema</figcaption>
+</figure>
+</div>
+<p>The highest layer of the data has the <code>part_mappings</code>, <code>part_categories</code>, and <code>part_relationships</code> dataframes. <code>part_categories</code> gives names for functionally different within different LEGO lines. Different LEGO lines might includes products such as Duplo, Technic, etc. Each name <code>part_categories</code> might further specify the function of a piece. For example, some <code>names</code> in <code>part_categories</code> includes “Gear Parts”, “Transportation - Sea and Air”, or “Electronics.” Further, <code>part_categories</code> and <code>part_relationships</code> tell us how parts might be related, such as if a child part is a print, pair, or mold of its parent part.</p>
+<p>The next layer of the data involves parts-level information. It includes <code>elements</code>, <code>parts</code>, <code>inventory_parts</code>, <code>color_mappings</code>, and <code>colors</code>. The most useful variable for identifying individual pieces can be found in this layer, that being <code>part_num</code>, which provides an identification number for each LEGO piece. Further, our largest dataframe, <code>inventory_parts</code>, resides in this layer. <code>inventory_parts</code> includes the ID of every LEGO piece, as well as information on its color, whether a part is a spare piece in a set (<code>is_spare</code>), how many times a piece appears in a set (<code>quantity</code>), and the <code>inventory_id</code>, which is a separate identifier from <code>part_num</code>.</p>
+<p>The <code>inventory_id</code> links to our next layer of the data, the inventory-level information. Each inventory in <code>inventories</code> links to a set, while <code>inventory_minifigs</code> and <code>minifigs</code> specifies minifig information in each set, such as the amount of times a minifig appears in a set, it’s image URL, and the number of parts in each minifig.</p>
+<p>The final layer of data involves <code>sets</code>, <code>inventory_sets</code>, <code>set_mappings</code>, and <code>themes</code>. A set in this context can be thought of as the LEGO product name you might see in a store. Some examples include “Ninjago: Book of Adventures”, “Basic Building Set”, or even “Purple Pencil Case.” We can see that a variety of LEGO products are listed in sets, whether they’re buildables or not. Further, we can think of <code>themes</code> as a dataframe which maps each set to a brand or product line. Some example themes include “Scooby-Doo”, “Disney”, or “Promotional.”</p>
+<p>After perusing through our data, we had a better grasp on our guiding question. At this point, we understood that our analysis of the dataset would require a series of table joins.Yet, we also wanted to subset our data and choose the appropriate variables and parts, since we have many rows and columns to work with. In fact, we have over 1.5 million rows in <code>inventory_parts</code> alone!</p>
+<p>We decided we wanted to look at minifigure heads, and the emotion they expressed. Thus, we would need to classify a subset of our heads manually. We chose to find the most popular LEGO heads and classify the first 364 heads based on the rubric in <a href="https://bartneck.de/publications/2013/agentsWithFaces/bartneckLEGOAgent.pdf">this study</a>. We discuss our classification criteria further after we’ve subsetted our data.</p>
+<p>The next part of our data preparation involves filtering out inventory parts which have different versions and selecting the most frequently-occurring LEGO heads. That is, the LEGO heads which appear in the most sets throughout all available years (1945-2027).</p>
+<p>We can see minifigs show up in both <code>inventories</code> and <code>inventory_parts</code>, as well as <code>minifigs</code> and <code>inventory_minifigs</code>. Some inventories may have “accessory” minifig heads, which are included in a set’s inventory rather than in <code>inventory_minifigs</code> or <code>minifigs</code>. This might include alternate heads packed into a set’s inventory or used as additional props within the set.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Filter out versions</span></span>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Filter out versions, select the newest version</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>inv_clean <span class="ot">&lt;-</span> inventories <span class="sc">|&gt;</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(set_num) <span class="sc">|&gt;</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(version, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">#Find the most frequently occuring minifig heads</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">#Find the most frequently occurring minifig heads</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>inventories_without_minifigs <span class="ot">&lt;-</span> inv_clean <span class="sc">|&gt;</span> </span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">startsWith</span>(set_num, <span class="st">"fig-"</span>)) <span class="co">#inventories which have accessory heads</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
@@ -280,6 +282,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">total_copies =</span> <span class="fu">sum</span>(quantity)) <span class="sc">|&gt;</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(total_copies)) <span class="co">#arrange by number of appearances (total_copies)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p>Using each <code>img_url</code>, we look at the first 364 most popular heads and classify them with the following key:</p>
+<p>0: Blank/No Face - The LEGO head is blank or does not seem to have a recognizable face.</p>
+<p>1: Disdain - The LEGO head may have furrowed brows, pursed lips, or otherwise display a passive annoyance.</p>
+<p>2: Confidence - The LEGO head is smirking or smiling modestly with furrowed brows.</p>
+<p>3: Concern - The LEGO head has raised eyebrow(s) and a straight mouth or furrowed eyebrows with a frown.</p>
+<p>4: Fear - The LEGO head has raised eyebrows and an open mouth or the character itself seems elicits a spooky tone, (e.g.&nbsp;a skeleton with a rough expression, a scary-looking villain from a set).</p>
+<p>5: Happiness - The LEGO character is smiling or looks otherwise content.</p>
+<p>6: Anger - The character may have furrowed brows with a frown or open mouth, or otherwise hold a more active annoyance than disdain.</p>
+<p>We then classified the first 364 heads by assigning them a number, then converting each number back to a different face category.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Classify each head</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>all_heads_100 <span class="ot">&lt;-</span> all_heads[<span class="dv">1</span><span class="sc">:</span><span class="dv">364</span>, ] </span>
@@ -324,6 +335,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    all_heads_100[, <span class="st">"emotion"</span>] <span class="sc">==</span> <span class="dv">6</span> <span class="sc">~</span> <span class="st">"Anger"</span></span>
 <span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p>Now that we have each head classified, we wanted to pull some interesting variables for each LEGO head. Our initial variable selection included years the head was in use, the theme each head belonged to, and the color information for each head. We decided focusing on the themes and years a head was in use would best help us explore our question.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Get years and themes for each minifig head</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -366,12 +378,15 @@ dplyr 1.1.0.
 <pre><code>`summarise()` has grouped output by 'part_num'. You can override using the
 `.groups` argument.</code></pre>
 </div>
+</div>
+<p>Since each LEGO head may have multiple themes it is associated with, we selected the most common theme for each head. That is, the theme which each head appeared in the most.</p>
+<div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Find the most common theme for each group in all_years</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>all_years_themes_counts <span class="ot">&lt;-</span> all_years <span class="sc">|&gt;</span> <span class="co">#Get the most popular theme count for every head</span></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(part_num, theme_id, <span class="at">name =</span> <span class="st">"theme_count"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(part_num) <span class="sc">|&gt;</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(theme_count, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(theme_count, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span> <span class="co">#Change NAs to "None"</span></span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">theme_id =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>(theme_id), <span class="st">"None"</span>, <span class="fu">as.character</span>(theme_id))) <span class="co">#Now we have the most popular themes for different part_num's</span></span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>themes_as_character <span class="ot">&lt;-</span> themes <span class="sc">|&gt;</span> <span class="co">#Format themes data for easier join so we can get brand names for each theme_id on the next join</span></span>
@@ -411,10 +426,39 @@ dplyr 1.1.0.
 </div>
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Dataframe saved to github as "top_100_heads.csv"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(top_heads_100, <span class="at">n =</span> <span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 20 × 8
+   part_num    total_copies emotion  first_year last_year theme_count theme_name
+   &lt;chr&gt;              &lt;int&gt; &lt;chr&gt;         &lt;int&gt;     &lt;int&gt;       &lt;int&gt; &lt;chr&gt;     
+ 1 3626apr0001         1549 Happine…       1978      1993         514 Classic T…
+ 2 3626c                876 Blank/N…       2009      2026         404 None      
+ 3 28621                828 Blank/N…       2014      2026         381 None      
+ 4 3626bpr0001          769 Happine…       1989      2012         101 Town      
+ 5 3626b                479 Blank/N…       1990      2015         148 None      
+ 6 3626cpr1580          286 Happine…       2014      2026          23 City      
+ 7 3626cpr0891          269 Happine…       2009      2025          21 None      
+ 8 3626bpr0006          256 Confide…       1992      2005          70 Classic T…
+ 9 3626cpr0895          249 Fear           2010      2026          73 None      
+10 3626bpr0895          234 Fear           1995      2013          48 None      
+11 3626cpr0893          234 Happine…       2011      2026          19 LEGO Bran…
+12 30378                228 Blank/N…       1999      2026          96 Star Wars 
+13 3626cpr1149          205 Disdain        2013      2022         140 Star Wars 
+14 3626a                202 Blank/N…       1975      1990          24 None      
+15 3626cpr0892          193 Happine…       2009      2016          10 LEGO Bran…
+16 3626bpr0387          189 Happine…       2004      2013          16 Town      
+17 3626bpr0005          167 Happine…       1992      2012          39 Soccer    
+18 3626cpr0001          164 Happine…       2009      2026          70 Modular B…
+19 3626cpr1966          144 Happine…       2016      2026          31 LEGO Bran…
+20 3626bpr0007          129 Happine…       1994      2004          46 Soccer    
+# ℹ 1 more variable: img_url &lt;chr&gt;</code></pre>
+</div>
+</div>
+<p>Thus, we have our cleaned data. Each <code>part_num</code> represents a unique LEGO head from our list of the most frequently-occurring LEGO heads throughout all sets. <code>total_copies</code> tells us how many times each part has appeared in a set. If a part appeared in set A twice and in set B once, such a part would have <code>total_copies = 5</code> (this does not count spare parts). <code>first_year</code> tells us the first year that a lego head was used, while <code>last_year</code> tells us the most recent year it was in-use. <code>theme_count</code> indicates how many different times a LEGO head has appeared in the theme specified in <code>theme_name</code>. Finally, <code>theme_name</code> is the theme which the LEGO head has most appeared in the most. A value of “None” means the LEGO head was not in a particular set, but is more likely to be a generic head used for prints or not associated with any other particular brand or product line.</p>
 <hr>
 
 
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

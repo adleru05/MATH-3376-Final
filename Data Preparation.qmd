@@ -1,7 +1,7 @@
 ---
 title: "Data Preparation"
-
 ---
+
 ```{r, message= FALSE}
 library(readr)
 library(tidyr)
@@ -10,13 +10,11 @@ library(ggplot2)
 library(plotly)
 library(htmlwidgets)
 ```
-# Data Preparation
 
-Add info/code related to data preparation. This would be the steps you performed to clean your data, maybe creating new variables, and putting it into a convenient, tidy form for data analysis in the next step.
+We begin by importing our data, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned [for a future release](https://rebrickable.com/blog/974/new-sets-for-winter-2027/). Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.
 
-We begin by importing our data, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned for a future release [https://rebrickable.com/blog/974/new-sets-for-winter-2027/]. Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below. 
+We also import `heads`, a dataframe with information on some of the most commonly-occuring minifigure heads. The import here ensures certain code chunks will run more smoothly, but we will show the construction of the `heads` dataframe shortly.
 
-We also import `heads`, a dataframe with information on some of the most commonly-occuring minifigure heads. The import here ensures certain code chunks will run more smoothly, but we will show the construction of the `heads` dataframe shortly. 
 ```{r}
 #Import data
 color_mappings <- read.csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/refs/heads/main/color_mappings.csv")
@@ -57,26 +55,34 @@ for (i in 2:9) {
 head_info <- head_info |> distinct()
 ```
 
-We started to investigate the LEGO Catalog database,a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site proves the following image which illustrates these relations across the dataset:
-https://rebrickable.com/static/img/diagrams/downloads_schema_v4.svg 
+We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site proves the following image which illustrates these relations across the dataset:
 
-The highest level of the data has the `part_mappings`, `part_categories`, and `part_relationships` dataframes. `part_categories` gives names for functionally different within different LEGO lines. Different LEGO lines might includes products such as Duplo, Technic, etc. Each name `part_categories` might further specify the function of a piece. For example, some `names` in `part_categories` includes "Gear Parts", "Transportation - Sea and Air", or "Electronics." Further, `part_categories` and `part_relationships` tell us how parts might be related, whether they are a print 
+![Schema](downloads_schema_v4.svg){width="100%"}
 
+The highest layer of the data has the `part_mappings`, `part_categories`, and `part_relationships` dataframes. `part_categories` gives names for functionally different within different LEGO lines. Different LEGO lines might includes products such as Duplo, Technic, etc. Each name `part_categories` might further specify the function of a piece. For example, some `names` in `part_categories` includes "Gear Parts", "Transportation - Sea and Air", or "Electronics." Further, `part_categories` and `part_relationships` tell us how parts might be related, such as if a child part is a print, pair, or mold of its parent part.
 
+The next layer of the data involves parts-level information. It includes `elements`, `parts`, `inventory_parts`, `color_mappings`, and `colors`. The most useful variable for identifying individual pieces can be found in this layer, that being `part_num`, which provides an identification number for each LEGO piece. Further, our largest dataframe, `inventory_parts`, resides in this layer. `inventory_parts` includes the ID of every LEGO piece, as well as information on its color, whether a part is a spare piece in a set (`is_spare`), how many times a piece appears in a set (`quantity`), and the `inventory_id`, which is a separate identifier from `part_num`.
 
+The `inventory_id` links to our next layer of the data, the inventory-level information. Each inventory in `inventories` links to a set, while `inventory_minifigs` and `minifigs` specifies minifig information in each set, such as the amount of times a minifig appears in a set, it's image URL, and the number of parts in each minifig.
 
-At this point, we understood that our analysis of the dataset would require a series of table joins. We decided to narrow down our question before going further so we could choose which variables to include and which parts we wanted to subset, since we have many rows and columns to work with. In fact, we have over 1.5 million rows in `inventory_parts` alone!
+The final layer of data involves `sets`, `inventory_sets`, `set_mappings`, and `themes`. A set in this context can be thought of as the LEGO product name you might see in a store. Some examples include "Ninjago: Book of Adventures", "Basic Building Set", or even "Purple Pencil Case." We can see that a variety of LEGO products are listed in sets, whether they're buildables or not. Further, we can think of `themes` as a dataframe which maps each set to a brand or product line. Some example themes include "Scooby-Doo", "Disney", or "Promotional."
 
-We chose to 
+After perusing through our data, we had a better grasp on our guiding question. At this point, we understood that our analysis of the dataset would require a series of table joins.Yet, we also wanted to subset our data and choose the appropriate variables and parts, since we have many rows and columns to work with. In fact, we have over 1.5 million rows in `inventory_parts` alone!
+
+We decided we wanted to look at minifigure heads, and the emotion they expressed. Thus, we would need to classify a subset of our heads manually. We chose to find the most popular LEGO heads and classify the first 364 heads based on the rubric in [this study](https://bartneck.de/publications/2013/agentsWithFaces/bartneckLEGOAgent.pdf). We discuss our classification criteria further after we've subsetted our data.
+
+The next part of our data preparation involves filtering out inventory parts which have different versions and selecting the most frequently-occurring LEGO heads. That is, the LEGO heads which appear in the most sets throughout all available years (1945-2027).
+
+We can see minifigs show up in both `inventories` and `inventory_parts`, as well as `minifigs` and `inventory_minifigs`. Some inventories may have "accessory" minifig heads, which are included in a set's inventory rather than in `inventory_minifigs` or `minifigs`. This might include alternate heads packed into a set's inventory or used as additional props within the set.
 
 ```{r}
-#Filter out versions
+#Filter out versions, select the newest version
 inv_clean <- inventories |>
   group_by(set_num) |>
   slice_max(version, with_ties = FALSE) |>
   ungroup()
 
-#Find the most frequently occuring minifig heads
+#Find the most frequently occurring minifig heads
 inventories_without_minifigs <- inv_clean |> 
   filter(!startsWith(set_num, "fig-")) #inventories which have accessory heads
 
@@ -106,6 +112,24 @@ all_heads <- all_heads |>
   summarize(total_copies = sum(quantity)) |>
   arrange(desc(total_copies)) #arrange by number of appearances (total_copies)
 ```
+
+Using each `img_url`, we look at the first 364 most popular heads and classify them with the following key:
+
+0: Blank/No Face - The LEGO head is blank or does not seem to have a recognizable face.
+
+1: Disdain - The LEGO head may have furrowed brows, pursed lips, or otherwise display a passive annoyance.
+
+2: Confidence - The LEGO head is smirking or smiling modestly with furrowed brows.
+
+3: Concern - The LEGO head has raised eyebrow(s) and a straight mouth or furrowed eyebrows with a frown.
+
+4: Fear - The LEGO head has raised eyebrows and an open mouth or the character itself seems elicits a spooky tone, (e.g. a skeleton with a rough expression, a scary-looking villain from a set).
+
+5: Happiness - The LEGO character is smiling or looks otherwise content.
+
+6: Anger - The character may have furrowed brows with a frown or open mouth, or otherwise hold a more active annoyance than disdain.
+
+We then classified the first 364 heads by assigning them a number, then converting each number back to a different face category.
 
 ```{r}
 #Classify each head
@@ -152,6 +176,8 @@ all_heads_100[, "emotion"] <- case_when(
   )
 ```
 
+Now that we have each head classified, we wanted to pull some interesting variables for each LEGO head. Our initial variable selection included years the head was in use, the theme each head belonged to, and the color information for each head. We decided focusing on the themes and years a head was in use would best help us explore our question.
+
 ```{r}
 #Get years and themes for each minifig head
 
@@ -178,13 +204,17 @@ all_years <- bind_rows(direct_head_set_years, minifig_head_years) |> #combine to
         first_year = min(year),
         last_year = max(year), theme_id = theme_id) #We will include themes
     
+```
 
+Since each LEGO head may have multiple themes it is associated with, we selected the most common theme for each head. That is, the theme which each head appeared in the most.
+
+```{r}
 #Find the most common theme for each group in all_years
 
 all_years_themes_counts <- all_years |> #Get the most popular theme count for every head
   count(part_num, theme_id, name = "theme_count") |>
   group_by(part_num) |>
-  slice_max(theme_count, n = 1, with_ties = FALSE) |>
+  slice_max(theme_count, n = 1, with_ties = FALSE) |> #Change NAs to "None"
   mutate(theme_id = if_else(is.na(theme_id), "None", as.character(theme_id))) #Now we have the most popular themes for different part_num's
 
 themes_as_character <- themes |> #Format themes data for easier join so we can get brand names for each theme_id on the next join
@@ -219,4 +249,12 @@ img_urls_1 <- top_heads_100 |> select(part_num) |>
 top_heads_100 <- inner_join(top_heads_100, img_urls_1)
 #Dataframe saved to github as "top_100_heads.csv"
 ```
----
+
+```{r}
+head(top_heads_100, n = 20)
+
+```
+
+Thus, we have our cleaned data. Each `part_num` represents a unique LEGO head from our list of the most frequently-occurring LEGO heads throughout all sets. `total_copies` tells us how many times each part has appeared in a set. If a part appeared in set A twice and in set B once, such a part would have `total_copies = 5` (this does not count spare parts). `first_year` tells us the first year that a lego head was used, while `last_year` tells us the most recent year it was in-use. `theme_count` indicates how many different times a LEGO head has appeared in the theme specified in `theme_name`. Finally, `theme_name` is the theme which the LEGO head has most appeared in the most. A value of "None" means the LEGO head was not in a particular set, but is more likely to be a generic head used for prints or not associated with any other particular brand or product line.
+
+------------------------------------------------------------------------
