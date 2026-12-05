@@ -54,8 +54,9 @@ ggplot(heads, aes(x = total_copies)) +
   theme_minimal()
 ```
 
-<!-- Interpretation prompt: describe the right-skewed distribution, the concentration of lower counts, and the few high-count designs. Connect this to the mean and median. -->
+When we think about LEGO, we usually imagine the classic yellow smiling face. But have you ever wondered how LEGO facial expressions have changed over time? Have LEGO characters become more emotionally expressive? To explore this question, we analyzed a dataset containing 100 different LEGO head designs classified into seven emotion categories. My part of the project focused on statistical analysis to identify interesting patterns within the data. I started by calculating descriptive statistics, such as the mean, median, standard deviation, minimum, and maximum. One of the first things I noticed was that the average number of recorded copies was approximately 124, while the median was only 59. So, why is there such a big difference? When we look at the histogram, we can see that most LEGO head designs have relatively low copy counts, while a few designs have extremely high counts. This creates a right-skewed distribution. 
 
+After understanding this pattern, I wanted to explore how the results differed between emotions.
 ### Descriptive Statistics by Emotion
 
 ```{r}
@@ -71,7 +72,8 @@ knitr::kable(emotion_stats, digits = 2,
              caption = "Descriptive statistics by emotion category")
 ```
 
-<!-- Interpretation notes: Blank/No face has the highest mean (442) and median (353.5). Happiness has a mean of 157.49. Explain the difference between average copies per design and the number of distinct designs in a category. -->
+
+ Surprisingly, the Blank or No Face category had the highest average, with 442 copies per design, followed by Happiness, with approximately 157 copies. I also created a boxplot to compare the distribution and variability of each emotion. 
 
 ### Distribution of Copies by Emotion
 
@@ -89,7 +91,7 @@ ggplot(heads, aes(x = emotion, y = total_copies, fill = emotion)) +
         legend.position = "none")
 ```
 
-<!-- Interpretation prompt: compare the medians and variability of the categories, especially Happiness and Blank/No face. Explain how high-count designs can influence the averages. -->
+We can see that Happiness and Blank or No Face have considerable variability, meaning that some designs appear much more frequently than others. 
 
 ### Most Frequently Recorded LEGO Head
 
@@ -101,11 +103,12 @@ heads |>
   knitr::kable(caption = "Head design with the highest recorded copy count")
 ```
 
-<!-- Notebook preview: part 3626apr0001, Happiness, 1549 copies, first year 1978, last year 1993. Explain what this example reveals without claiming it represents annual popularity. -->
+Another interesting discovery was that the LEGO head with the highest recorded copy count was actually a happy face, with 1,549 copies. This particular design first appeared in 1978 and was last recorded in 1993. I found this interesting because a simple smiling face from decades ago still stands out in our dataset.
+
 
 ### Key Findings and Limitations
 
-<!-- Write your own short synthesis using the verified results. Address: unequal copy counts; differences among emotion categories; the early happy design; selection of only 100 designs; subjective emotion labels; lifetime counts are not annual counts. Connect to the team's separate analysis of emotion trends over time. These descriptive results alone do not establish temporal change. -->
+ Overall, my statistical analysis helped us understand how different LEGO facial expressions are represented and identify patterns that we might not have noticed otherwise. Although these results do not directly establish how emotions have changed over time, they provide a foundation for exploring those changes. At the end of the day, this project is not just about counting LEGO pieces. It is about discovering how something as simple as a LEGO face can tell a bigger story about character design and emotional expression.
 
 ### Distribution of LEGO Facial Expressions
 
