@@ -12,7 +12,7 @@ library(htmlwidgets)
 library(tidyverse)
 ```
 
-<!-- Integration: keep library(tidyverse) in the team's first code chunk. Remove this YAML and import chunk if the main report already defines heads. Review the interpretation prompts and write your own final explanations before submission. -->
+When we think about LEGO, we usually imagine the classic yellow smiling face. But have you ever wondered how LEGO facial expressions have changed over time? Have LEGO characters become more emotionally expressive? To explore this question, we analyzed a dataset containing 100 different LEGO head designs classified into seven emotion categories.
 
 ```{r}
 # Import the team's prepared dataset
@@ -38,7 +38,6 @@ knitr::kable(data.frame(Statistic = names(results),
              caption = "Descriptive statistics of recorded copies per head design")
 ```
 
-<!-- Interpretation notes from your notebook: mean 123.79; median 59; SD 204.47; minimum 39; maximum 1549; IQR 47.5. Explain why the mean is higher than the median and what the spread means. Verify these values after rendering. -->
 
 ### Distribution of LEGO Head Copies
 
@@ -54,7 +53,7 @@ ggplot(heads, aes(x = total_copies)) +
   theme_minimal()
 ```
 
-When we think about LEGO, we usually imagine the classic yellow smiling face. But have you ever wondered how LEGO facial expressions have changed over time? Have LEGO characters become more emotionally expressive? To explore this question, we analyzed a dataset containing 100 different LEGO head designs classified into seven emotion categories. My part of the project focused on statistical analysis to identify interesting patterns within the data. I started by calculating descriptive statistics, such as the mean, median, standard deviation, minimum, and maximum. One of the first things I noticed was that the average number of recorded copies was approximately 124, while the median was only 59. So, why is there such a big difference? When we look at the histogram, we can see that most LEGO head designs have relatively low copy counts, while a few designs have extremely high counts. This creates a right-skewed distribution. 
+My part of the project focused on statistical analysis to identify interesting patterns within the data. I started by calculating descriptive statistics, such as the mean, median, standard deviation, minimum, and maximum. One of the first things I noticed was that the average number of recorded copies was approximately 124, while the median was only 59. So, why is there such a big difference? When we look at the histogram, we can see that most LEGO head designs have relatively low copy counts, while a few designs have extremely high counts. This creates a right-skewed distribution. 
 
 After understanding this pattern, I wanted to explore how the results differed between emotions.
 ### Descriptive Statistics by Emotion
