@@ -21,7 +21,7 @@ library(htmlwidgets)
 
 The purpose of each package in this project is as follows:
 
-[`readr`]{style="color: #c2185b;"}:Column specification and writing csv's.
+[`readr`]{style="color: #c2185b;"}: Column specification and writing csv's.
 
 [`tidyr`]{style="color: #c2185b;"}: Reshaping data, using tibbles, handling missing values.
 
