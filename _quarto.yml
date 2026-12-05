@@ -12,7 +12,7 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: Home
+        text: Introduction
       - Data Preparation.qmd
       - Exploratory Data Analysis.qmd
       - Summary.qmd
