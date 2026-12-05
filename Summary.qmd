@@ -1,3 +1,7 @@
 ---
 title: "Summary"
 ---
+
+We wanted to explore trends in LEGO minifigure expression diversity, focusing on association with first and last years of appearance, range of release years, and themes. Investigating trends in toy design may reveal clues about how change in toy design, particularly character expression, may be associated with portrayed product trends or LEGO's revised design choices over the years. The enormous popularity of LEGO and it's status as an industry leader may provide further insights into toy industry trends.
+
+To explore our dataset, perform relevant analysis, and attain these insights, we used the [Rebrickable](https://rebrickable.com/downloads/) dataset, which handily catalogues every official LEGO piece. Exploring our problem statement consisted of cleaning and joining our tables into a relevant dataframe, selecting appropriate variables, performing statistical analyses using summary stats, and illustrating the relationships our data has with our chosen variables. 
