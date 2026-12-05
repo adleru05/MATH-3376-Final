@@ -1,3 +1,114 @@
 ---
 title: "Exploratory Data Analysis"
 ---
+```{r}
+
+#| label: fig-emotion_barplot
+#| fig-cap: "Distribution of Emotions of Popular LEGO Heads"
+#| echo: false
+
+theme_set(theme_bw())
+emotion_barplot <- top_heads_100 |>
+  filter(!is.na(emotion)) |>
+  ggplot(aes(x = emotion)) +
+    geom_bar(fill = "#C91A09") +
+  theme_classic() + 
+  labs(x = "Emotion", y = "Count", title = "Distribution of Emotions of Popular LEGO Heads")
+ggplotly(emotion_barplot)
+```
+
+```{r}
+#| label: fig-years_plot
+#| fig-cap: "Availability Periods of Popular LEGO Heads by Emotion"
+#| echo: false
+
+# 1. Prepare data (Replace 'img_url' with your actual image column name)
+years_plot_data <- top_heads_100 |> 
+  filter(!is.na(emotion)) |> 
+  mutate(
+    # Store visible text and image URL separated by "|||"
+    tooltip_info = paste0(
+      "<b>Part: ", part_num, "</b><br>",
+      "Emotion: ", emotion, "<br>",
+      "Years: ", first_year, " - ", last_year,
+      "|||", img_url
+    )
+  )
+
+# 2. Build ggplot
+years_plot <- years_plot_data |> 
+  ggplot(aes(y = reorder(part_num, first_year), color = emotion, text = tooltip_info)) +
+  geom_segment(aes(x = first_year,
+                   xend = last_year,
+                   y = reorder(part_num, first_year),
+                   yend = reorder(part_num, first_year))) +  
+  theme_minimal() +
+  labs(
+    x = "Availablity Period",
+    y = "Unique Part Number",
+    color = "Emotion",
+    title = "Availability Periods of Popular LEGO Heads by Emotion"
+  ) +
+  theme(axis.text.y = element_blank()) +
+  scale_color_manual(values = c(
+  "Happiness" = "#F2CD37",
+  "Confidence" = "#0055BF",
+  "Fear" = "#3F3691",
+  "Disdain" = "#237841",
+  "Concern" = "#FE8A18",
+  "Anger" = "#C91A09"
+))
+
+# 3. Convert to ggplotly with an HTML overlay tooltip
+ggplotly(years_plot, tooltip = "text") |> 
+  style(hoverinfo = "none") |>  
+  onRender("
+    function(el, x) {
+      // Create a standard HTML floating tooltip container
+      var tooltip = document.createElement('div');
+      tooltip.style.position = 'fixed';
+      tooltip.style.pointerEvents = 'none';
+      tooltip.style.background = 'rgba(255, 255, 255, 0.95)';
+      tooltip.style.border = '1px solid #ccc';
+      tooltip.style.borderRadius = '6px';
+      tooltip.style.padding = '8px 10px';
+      tooltip.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
+      tooltip.style.fontFamily = 'sans-serif';
+      tooltip.style.fontSize = '12px';
+      tooltip.style.color = '#222';
+      tooltip.style.zIndex = '9999';
+      tooltip.style.display = 'none';
+      document.body.appendChild(tooltip);
+
+      // Track mouse position so the tooltip follows the cursor
+      el.addEventListener('mousemove', function(e) {
+        if (tooltip.style.display === 'block') {
+          tooltip.style.left = (e.clientX + 15) + 'px';
+          tooltip.style.top = (e.clientY + 15) + 'px';
+        }
+      });
+
+      // Populate and show HTML tooltip on hover
+      el.on('plotly_hover', function(d) {
+        if (!d.points || !d.points[0] || !d.points[0].text) return;
+        
+        var parts = d.points[0].text.split('|||');
+        var labelHtml = parts[0];
+        var imgUrl = parts[1] ? parts[1].trim() : '';
+
+        var imgTag = imgUrl 
+          ? '<br><img src=\"' + imgUrl + '\" style=\"width:80px; height:80px; object-fit:contain; margin-top:6px; display:block;\">' 
+          : '';
+
+        tooltip.innerHTML = labelHtml + imgTag;
+        tooltip.style.display = 'block';
+      });
+
+      // Hide tooltip when moving off a point
+      el.on('plotly_unhover', function() {
+        tooltip.style.display = 'none';
+      });
+    }
+  ")
+
+```
