@@ -43,7 +43,10 @@ knitr::kable(data.frame(Statistic = names(results),
 ### Distribution of LEGO Head Copies
 
 ```{r}
-#| fig-cap: "Distribution of recorded copies per LEGO head design."
+#| label: fig-copies_per_design
+#| fig-cap: "Distribution of recorded copies per LEGO head design"
+#| echo: false
+
 ggplot(heads, aes(x = total_copies)) +
   geom_histogram(bins = 15, fill = "steelblue", color = "white") +
   labs(title = "Distribution of LEGO Head Copies",
@@ -73,7 +76,10 @@ knitr::kable(emotion_stats, digits = 2,
 ### Distribution of Copies by Emotion
 
 ```{r}
-#| fig-cap: "Comparison of recorded copy counts across emotion categories."
+#| label: fig-emotion_copy_counts
+#| fig-cap: "Comparison of recorded copy counts across emotion categories"
+#| echo: false
+
 ggplot(heads, aes(x = emotion, y = total_copies, fill = emotion)) +
   geom_boxplot() +
   labs(title = "Distribution of Copies by Emotion",
