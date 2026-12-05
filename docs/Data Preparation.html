@@ -74,10 +74,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-bc185b5c5bdbcb35c2eb49d8a876ef70.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-991b1886d3c685c7aa2b62b80640c7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-01fbe853b7980beddfee3b159dd84a08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-08799928d293638fe9563d5c5a2794e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-01fbe853b7980beddfee3b159dd84a08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -110,7 +114,169 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -146,6 +312,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
 </div>
       </div> <!-- /container-fluid -->
     </nav>
@@ -154,11 +321,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#subsetting-the-data" id="toc-subsetting-the-data" class="nav-link active" data-scroll-target="#subsetting-the-data">Subsetting the Data</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
+
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -195,7 +369,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotly)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(htmlwidgets)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>We begin by importing our data, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned <a href="https://rebrickable.com/blog/974/new-sets-for-winter-2027/">for a future release</a>. Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.</p>
+<p>#Importing the Data We begin with our import, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned <a href="https://rebrickable.com/blog/974/new-sets-for-winter-2027/">for a future release</a>. Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.</p>
 <p>We also import <code>heads</code>, a dataframe with information on some of the most commonly-occuring minifigure heads. The import here ensures certain code chunks will run more smoothly, but we will show the construction of the <code>heads</code> dataframe shortly.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Import data</span></span>
@@ -236,18 +410,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  head_info <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(head_info, partial_table_list[[i]])} </span>
 <span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>head_info <span class="ot">&lt;-</span> head_info <span class="sc">|&gt;</span> <span class="fu">distinct</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site proves the following image which illustrates these relations across the dataset:</p>
+<p>#Inspecting Key Variables Across Related Tables</p>
+<p>We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site provides the following image which illustrates these relations across the dataset:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="downloads_schema_v4.svg" class="img-fluid figure-img" style="width:100.0%"></p>
 <figcaption>Schema</figcaption>
 </figure>
 </div>
-<p>The highest layer of the data has the <code>part_mappings</code>, <code>part_categories</code>, and <code>part_relationships</code> dataframes. <code>part_categories</code> gives names for functionally different within different LEGO lines. Different LEGO lines might includes products such as Duplo, Technic, etc. Each name <code>part_categories</code> might further specify the function of a piece. For example, some <code>names</code> in <code>part_categories</code> includes “Gear Parts”, “Transportation - Sea and Air”, or “Electronics.” Further, <code>part_categories</code> and <code>part_relationships</code> tell us how parts might be related, such as if a child part is a print, pair, or mold of its parent part.</p>
+<p>The highest layer of the data has the <code>part_mappings</code>, <code>part_categories</code>, and <code>part_relationships</code> dataframes. <code>part_categories</code> gives names for functionally different parts within different LEGO product lines. Different LEGO products lines might includes categories such as Duplo, Technic, Magnets and Holders, etc. Each name in <code>part_categories</code> might further specify the function of a piece. For example, some <code>names</code> in <code>part_categories</code> includes “Gear Parts”, “Transportation - Sea and Air”, or “Electronics.” Further, <code>part_categories</code> and <code>part_relationships</code> tell us how parts might be related, such as if a child part is a print, pair, or mold of its parent part.</p>
 <p>The next layer of the data involves parts-level information. It includes <code>elements</code>, <code>parts</code>, <code>inventory_parts</code>, <code>color_mappings</code>, and <code>colors</code>. The most useful variable for identifying individual pieces can be found in this layer, that being <code>part_num</code>, which provides an identification number for each LEGO piece. Further, our largest dataframe, <code>inventory_parts</code>, resides in this layer. <code>inventory_parts</code> includes the ID of every LEGO piece, as well as information on its color, whether a part is a spare piece in a set (<code>is_spare</code>), how many times a piece appears in a set (<code>quantity</code>), and the <code>inventory_id</code>, which is a separate identifier from <code>part_num</code>.</p>
 <p>The <code>inventory_id</code> links to our next layer of the data, the inventory-level information. Each inventory in <code>inventories</code> links to a set, while <code>inventory_minifigs</code> and <code>minifigs</code> specifies minifig information in each set, such as the amount of times a minifig appears in a set, it’s image URL, and the number of parts in each minifig.</p>
 <p>The final layer of data involves <code>sets</code>, <code>inventory_sets</code>, <code>set_mappings</code>, and <code>themes</code>. A set in this context can be thought of as the LEGO product name you might see in a store. Some examples include “Ninjago: Book of Adventures”, “Basic Building Set”, or even “Purple Pencil Case.” We can see that a variety of LEGO products are listed in sets, whether they’re buildables or not. Further, we can think of <code>themes</code> as a dataframe which maps each set to a brand or product line. Some example themes include “Scooby-Doo”, “Disney”, or “Promotional.”</p>
-<p>After perusing through our data, we had a better grasp on our guiding question. At this point, we understood that our analysis of the dataset would require a series of table joins.Yet, we also wanted to subset our data and choose the appropriate variables and parts, since we have many rows and columns to work with. In fact, we have over 1.5 million rows in <code>inventory_parts</code> alone!</p>
+<section id="subsetting-the-data" class="level1">
+<h1>Subsetting the Data</h1>
+<p>After perusing through our data, we had a better grasp on our guiding question. At this point, we understood that our analysis of the dataset would require a series of table joins. Yet, we also wanted to subset our data and choose the appropriate variables and parts, since we have many rows and columns to work with. In fact, we have over 1.5 million rows in <code>inventory_parts</code> alone!</p>
 <p>We decided we wanted to look at minifigure heads, and the emotion they expressed. Thus, we would need to classify a subset of our heads manually. We chose to find the most popular LEGO heads and classify the first 364 heads based on the rubric in <a href="https://bartneck.de/publications/2013/agentsWithFaces/bartneckLEGOAgent.pdf">this study</a>. We discuss our classification criteria further after we’ve subsetted our data.</p>
 <p>The next part of our data preparation involves filtering out inventory parts which have different versions and selecting the most frequently-occurring LEGO heads. That is, the LEGO heads which appear in the most sets throughout all available years (1945-2027).</p>
 <p>We can see minifigs show up in both <code>inventories</code> and <code>inventory_parts</code>, as well as <code>minifigs</code> and <code>inventory_minifigs</code>. Some inventories may have “accessory” minifig heads, which are included in a set’s inventory rather than in <code>inventory_minifigs</code> or <code>minifigs</code>. This might include alternate heads packed into a set’s inventory or used as additional props within the set.</p>
@@ -293,6 +470,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">total_copies =</span> <span class="fu">sum</span>(quantity)) <span class="sc">|&gt;</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(total_copies)) <span class="co">#arrange by number of appearances (total_copies)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p>#Classifying High-Occurence Heads</p>
 <p>Using each <code>img_url</code>, we look at the first 364 most popular heads and classify them with the following key:</p>
 <p>0: Blank/No Face - The LEGO head is blank or does not seem to have a recognizable face.</p>
 <p>1: Disdain - The LEGO head may have furrowed brows, pursed lips, or otherwise display a passive annoyance.</p>
@@ -301,7 +479,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>4: Fear - The LEGO head has raised eyebrows and an open mouth or the character itself seems elicits a spooky tone, (e.g.&nbsp;a skeleton with a rough expression, a scary-looking villain from a set).</p>
 <p>5: Happiness - The LEGO character is smiling or looks otherwise content.</p>
 <p>6: Anger - The character may have furrowed brows with a frown or open mouth, or otherwise hold a more active annoyance than disdain.</p>
-<p>We then classified the first 364 heads by assigning them a number, then converting each number back to a different face category.</p>
+<p>We then manually classified the first 364 heads by assigning them a number, then converting each number back to a different face category.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Classify each head</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>all_heads_100 <span class="ot">&lt;-</span> all_heads[<span class="dv">1</span><span class="sc">:</span><span class="dv">364</span>, ] </span>
@@ -346,6 +524,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    all_heads_100[, <span class="st">"emotion"</span>] <span class="sc">==</span> <span class="dv">6</span> <span class="sc">~</span> <span class="st">"Anger"</span></span>
 <span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p>#Variable Selection</p>
 <p>Now that we have each head classified, we wanted to pull some interesting variables for each LEGO head. Our initial variable selection included years the head was in use, the theme each head belonged to, and the color information for each head. We decided that focusing on the themes and the years in which a head was in use would best help us explore our question.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Get years and themes for each minifig head</span></span>
@@ -437,6 +616,7 @@ dplyr 1.1.0.
 </div>
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Dataframe saved to github as "top_100_heads.csv"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p>#Cleaned Data</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(top_heads_100, <span class="at">n =</span> <span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -470,10 +650,24 @@ dplyr 1.1.0.
 <hr>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
     const anchorJS = new window.AnchorJS();
     anchorJS.options = {
