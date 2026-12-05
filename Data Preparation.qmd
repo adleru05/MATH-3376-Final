@@ -55,7 +55,7 @@ for (i in 2:9) {
 head_info <- head_info |> distinct()
 ```
 
-  We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site proves the following image which illustrates these relations across the dataset:
+  We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site provides the following image which illustrates these relations across the dataset:
 
 ![Schema](downloads_schema_v4.svg){width="100%"}
 
