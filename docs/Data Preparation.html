@@ -326,7 +326,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#subsetting-the-data" id="toc-subsetting-the-data" class="nav-link active" data-scroll-target="#subsetting-the-data">Subsetting the Data</a></li>
+  <li><a href="#importing-the-data" id="toc-importing-the-data" class="nav-link active" data-scroll-target="#importing-the-data">Importing the Data</a></li>
+  <li><a href="#inspecting-key-variables-across-related-tables" id="toc-inspecting-key-variables-across-related-tables" class="nav-link" data-scroll-target="#inspecting-key-variables-across-related-tables">Inspecting Key Variables Across Related Tables</a></li>
+  <li><a href="#subsetting-the-data" id="toc-subsetting-the-data" class="nav-link" data-scroll-target="#subsetting-the-data">Subsetting the Data</a></li>
+  <li><a href="#classifying-high-occurence-heads" id="toc-classifying-high-occurence-heads" class="nav-link" data-scroll-target="#classifying-high-occurence-heads">Classifying High-Occurence Heads</a></li>
+  <li><a href="#variable-selection" id="toc-variable-selection" class="nav-link" data-scroll-target="#variable-selection">Variable Selection</a></li>
+  <li><a href="#cleaned-data" id="toc-cleaned-data" class="nav-link" data-scroll-target="#cleaned-data">Cleaned Data</a></li>
   </ul>
 </nav>
     </div>
@@ -369,7 +374,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotly)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(htmlwidgets)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>#Importing the Data We begin with our import, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned <a href="https://rebrickable.com/blog/974/new-sets-for-winter-2027/">for a future release</a>. Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.</p>
+<section id="importing-the-data" class="level1">
+<h1>Importing the Data</h1>
+<p>We begin with our import, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned <a href="https://rebrickable.com/blog/974/new-sets-for-winter-2027/">for a future release</a>. Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.</p>
 <p>We also import <code>heads</code>, a dataframe with information on some of the most commonly-occuring minifigure heads. The import here ensures certain code chunks will run more smoothly, but we will show the construction of the <code>heads</code> dataframe shortly.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Import data</span></span>
@@ -410,7 +417,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  head_info <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(head_info, partial_table_list[[i]])} </span>
 <span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>head_info <span class="ot">&lt;-</span> head_info <span class="sc">|&gt;</span> <span class="fu">distinct</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>#Inspecting Key Variables Across Related Tables</p>
+</section>
+<section id="inspecting-key-variables-across-related-tables" class="level1">
+<h1>Inspecting Key Variables Across Related Tables</h1>
 <p>We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site provides the following image which illustrates these relations across the dataset:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -422,6 +431,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The next layer of the data involves parts-level information. It includes <code>elements</code>, <code>parts</code>, <code>inventory_parts</code>, <code>color_mappings</code>, and <code>colors</code>. The most useful variable for identifying individual pieces can be found in this layer, that being <code>part_num</code>, which provides an identification number for each LEGO piece. Further, our largest dataframe, <code>inventory_parts</code>, resides in this layer. <code>inventory_parts</code> includes the ID of every LEGO piece, as well as information on its color, whether a part is a spare piece in a set (<code>is_spare</code>), how many times a piece appears in a set (<code>quantity</code>), and the <code>inventory_id</code>, which is a separate identifier from <code>part_num</code>.</p>
 <p>The <code>inventory_id</code> links to our next layer of the data, the inventory-level information. Each inventory in <code>inventories</code> links to a set, while <code>inventory_minifigs</code> and <code>minifigs</code> specifies minifig information in each set, such as the amount of times a minifig appears in a set, it’s image URL, and the number of parts in each minifig.</p>
 <p>The final layer of data involves <code>sets</code>, <code>inventory_sets</code>, <code>set_mappings</code>, and <code>themes</code>. A set in this context can be thought of as the LEGO product name you might see in a store. Some examples include “Ninjago: Book of Adventures”, “Basic Building Set”, or even “Purple Pencil Case.” We can see that a variety of LEGO products are listed in sets, whether they’re buildables or not. Further, we can think of <code>themes</code> as a dataframe which maps each set to a brand or product line. Some example themes include “Scooby-Doo”, “Disney”, or “Promotional.”</p>
+</section>
 <section id="subsetting-the-data" class="level1">
 <h1>Subsetting the Data</h1>
 <p>After perusing through our data, we had a better grasp on our guiding question. At this point, we understood that our analysis of the dataset would require a series of table joins. Yet, we also wanted to subset our data and choose the appropriate variables and parts, since we have many rows and columns to work with. In fact, we have over 1.5 million rows in <code>inventory_parts</code> alone!</p>
@@ -470,7 +480,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">total_copies =</span> <span class="fu">sum</span>(quantity)) <span class="sc">|&gt;</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(total_copies)) <span class="co">#arrange by number of appearances (total_copies)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>#Classifying High-Occurence Heads</p>
+</section>
+<section id="classifying-high-occurence-heads" class="level1">
+<h1>Classifying High-Occurence Heads</h1>
 <p>Using each <code>img_url</code>, we look at the first 364 most popular heads and classify them with the following key:</p>
 <p>0: Blank/No Face - The LEGO head is blank or does not seem to have a recognizable face.</p>
 <p>1: Disdain - The LEGO head may have furrowed brows, pursed lips, or otherwise display a passive annoyance.</p>
@@ -524,7 +536,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    all_heads_100[, <span class="st">"emotion"</span>] <span class="sc">==</span> <span class="dv">6</span> <span class="sc">~</span> <span class="st">"Anger"</span></span>
 <span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>#Variable Selection</p>
+</section>
+<section id="variable-selection" class="level1">
+<h1>Variable Selection</h1>
 <p>Now that we have each head classified, we wanted to pull some interesting variables for each LEGO head. Our initial variable selection included years the head was in use, the theme each head belonged to, and the color information for each head. We decided that focusing on the themes and the years in which a head was in use would best help us explore our question.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Get years and themes for each minifig head</span></span>
@@ -616,7 +630,9 @@ dplyr 1.1.0.
 </div>
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Dataframe saved to github as "top_100_heads.csv"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>#Cleaned Data</p>
+</section>
+<section id="cleaned-data" class="level1">
+<h1>Cleaned Data</h1>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(top_heads_100, <span class="at">n =</span> <span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">

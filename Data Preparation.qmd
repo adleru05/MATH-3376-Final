@@ -11,7 +11,7 @@ library(plotly)
 library(htmlwidgets)
 ```
 
-#Importing the Data
+# Importing the Data
   We begin with our import, which is the entire set of the LEGO Catalog Database from Rebrickable, accessed on 11/20/2026. Additionally, we import all the part numbers of every LEGO minifigure head with release year from 1945-2027. A release year of 2027 indicates that a part is planned [for a future release](https://rebrickable.com/blog/974/new-sets-for-winter-2027/). Since Rebrickable only allows downloading 1,000 heads at a time, we downloaded the head part numbers in separate tables, which we will recombine below.
 
   We also import `heads`, a dataframe with information on some of the most commonly-occuring minifigure heads. The import here ensures certain code chunks will run more smoothly, but we will show the construction of the `heads` dataframe shortly.
@@ -56,7 +56,7 @@ for (i in 2:9) {
 head_info <- head_info |> distinct()
 ```
 
-#Inspecting Key Variables Across Related Tables
+# Inspecting Key Variables Across Related Tables
 
   We started to investigate the LEGO Catalog database, a group of dataframes which relate by their common variables and context within each layer of the dataset. The Rebrickable site provides the following image which illustrates these relations across the dataset:
 
@@ -118,7 +118,7 @@ all_heads <- all_heads |>
   arrange(desc(total_copies)) #arrange by number of appearances (total_copies)
 ```
 
-#Classifying High-Occurence Heads
+# Classifying High-Occurence Heads
 
 Using each `img_url`, we look at the first 364 most popular heads and classify them with the following key:
 
@@ -183,7 +183,7 @@ all_heads_100[, "emotion"] <- case_when(
   )
 ```
 
-#Variable Selection
+# Variable Selection
 
   Now that we have each head classified, we wanted to pull some interesting variables for each LEGO head. Our initial variable selection included years the head was in use, the theme each head belonged to, and the color information for each head. We decided that focusing on the themes and the years in which a head was in use would best help us explore our question.
 
@@ -259,7 +259,7 @@ top_heads_100 <- inner_join(top_heads_100, img_urls_1)
 #Dataframe saved to github as "top_100_heads.csv"
 ```
 
-#Cleaned Data
+# Cleaned Data
 
 ```{r}
 head(top_heads_100, n = 20)
