@@ -1,9 +1,14 @@
 project:
   type: website
   output-dir: docs
+author: 
+  - name: Amelia Kim
+  - name: Anayeli Ochoa
+  - name: Adler Unruh
 
 website:
-  title: "MATH 3376 Final"
+  title: "Beyond the Smile"
+
   navbar:
     left:
       - href: index.qmd
@@ -16,7 +21,7 @@ website:
 
 format:
   html:
-    theme:
+    theme: united
       - cosmo
       - brand
     css: styles.css

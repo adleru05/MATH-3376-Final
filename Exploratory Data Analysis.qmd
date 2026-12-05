@@ -1,6 +1,7 @@
 ---
 title: "Exploratory Data Analysis"
 ---
+
 ```{r, message= FALSE}
 library(readr)
 library(tidyr)
@@ -8,7 +9,104 @@ library(dplyr)
 library(ggplot2)
 library(plotly)
 library(htmlwidgets)
+library(tidyverse)
+```
 
+<!-- Integration: keep library(tidyverse) in the team's first code chunk. Remove this YAML and import chunk if the main report already defines heads. Review the interpretation prompts and write your own final explanations before submission. -->
+
+```{r}
+# Import the team's prepared dataset
+heads <- read_csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/main/top_100_heads.csv", show_col_types = FALSE)
+heads <- heads |> select(-any_of("...1"))
+
+# Check the variables used in this analysis
+stopifnot(all(c("part_num", "total_copies", "emotion", "first_year", "last_year") %in% names(heads)))
+stopifnot(!anyNA(heads$total_copies), !anyNA(heads$emotion),
+          !anyDuplicated(heads$part_num), all(heads$total_copies >= 0))
+```
+### Overall Descriptive Statistics
+
+<!-- In your own words: explain why comparing recorded copies per design helps establish a baseline for the research question. -->
+
+```{r}
+# Calculate descriptive statistics using the apply family
+statistics <- list(Mean = mean, Median = median, SD = sd,
+                   Min = min, Max = max, IQR = IQR)
+results <- sapply(statistics, function(f) f(heads$total_copies))
+knitr::kable(data.frame(Statistic = names(results),
+                       Value = as.numeric(results)), digits = 2,
+             caption = "Descriptive statistics of recorded copies per head design")
+```
+
+<!-- Interpretation notes from your notebook: mean 123.79; median 59; SD 204.47; minimum 39; maximum 1549; IQR 47.5. Explain why the mean is higher than the median and what the spread means. Verify these values after rendering. -->
+
+### Distribution of LEGO Head Copies
+
+```{r}
+#| fig-cap: "Distribution of recorded copies per LEGO head design."
+ggplot(heads, aes(x = total_copies)) +
+  geom_histogram(bins = 15, fill = "steelblue", color = "white") +
+  labs(title = "Distribution of LEGO Head Copies",
+       x = "Total Copies", y = "Number of Head Designs") +
+  theme_minimal()
+```
+
+<!-- Interpretation prompt: describe the right-skewed distribution, the concentration of lower counts, and the few high-count designs. Connect this to the mean and median. -->
+
+### Descriptive Statistics by Emotion
+
+```{r}
+# Compare recorded copies across emotion categories
+emotion_mean <- tapply(heads$total_copies, heads$emotion, mean)
+emotion_median <- tapply(heads$total_copies, heads$emotion, median)
+emotion_sd <- tapply(heads$total_copies, heads$emotion, sd)
+emotion_stats <- data.frame(Emotion = names(emotion_mean),
+                            Mean = as.numeric(emotion_mean),
+                            Median = as.numeric(emotion_median),
+                            SD = as.numeric(emotion_sd))
+knitr::kable(emotion_stats, digits = 2,
+             caption = "Descriptive statistics by emotion category")
+```
+
+<!-- Interpretation notes: Blank/No face has the highest mean (442) and median (353.5). Happiness has a mean of 157.49. Explain the difference between average copies per design and the number of distinct designs in a category. -->
+
+### Distribution of Copies by Emotion
+
+```{r}
+#| fig-cap: "Comparison of recorded copy counts across emotion categories."
+ggplot(heads, aes(x = emotion, y = total_copies, fill = emotion)) +
+  geom_boxplot() +
+  labs(title = "Distribution of Copies by Emotion",
+       x = "Facial Expression", y = "Total Copies") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "none")
+```
+
+<!-- Interpretation prompt: compare the medians and variability of the categories, especially Happiness and Blank/No face. Explain how high-count designs can influence the averages. -->
+
+### Most Frequently Recorded LEGO Head
+
+```{r}
+# Identify the design with the largest recorded copy count
+heads |>
+  slice_max(total_copies, n = 1, with_ties = TRUE) |>
+  select(part_num, emotion, total_copies, first_year, last_year) |>
+  knitr::kable(caption = "Head design with the highest recorded copy count")
+```
+
+<!-- Notebook preview: part 3626apr0001, Happiness, 1549 copies, first year 1978, last year 1993. Explain what this example reveals without claiming it represents annual popularity. -->
+
+### Key Findings and Limitations
+
+<!-- Write your own short synthesis using the verified results. Address: unequal copy counts; differences among emotion categories; the early happy design; selection of only 100 designs; subjective emotion labels; lifetime counts are not annual counts. Connect to the team's separate analysis of emotion trends over time. These descriptive results alone do not establish temporal change. -->
+
+# 1: Distribution of LEGO Facial Expressions
+
+```{r}
+#| label: fig-emotion_barplot
+#| fig-cap: "Distribution of Emotions of Popular LEGO Heads"
+#| echo: false
 
 top_heads <- read.csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/refs/heads/main/top_100_heads.csv", 
                           na = c("", "NA", "Blank/No face")) 
@@ -16,13 +114,6 @@ top_heads_100 <- top_heads |>
   filter(!is.na(emotion)) |>
   arrange(desc(total_copies)) |>
   head(100)
-```
-
-#1: Distribution of LEGO Facial Expressions
-```{r}
-#| label: fig-emotion_barplot
-#| fig-cap: "Distribution of Emotions of Popular LEGO Heads"
-#| echo: false
 
 theme_set(theme_bw())
 emotion_barplot <- top_heads_100 |>
@@ -34,10 +125,10 @@ emotion_barplot <- top_heads_100 |>
 ggplotly(emotion_barplot)
 ```
 
-
 This bar chart shows the distribution of different facial expressions among the selected LEGO head designs in our dataset. After excluding designs without facial expressions and missing emotion values, we analyzed a total of 94 designs across six emotional categories. Happiness was the most common emotion, with 44 designs, representing approximately 46.81% of the analyzed designs. Confidence was the second most common emotion, with 27 designs, representing 28.72%. Together, these two emotions represent approximately 75.53% of the designs included in this visualization. The remaining emotions were less common, with 8 designs representing Disdain, 6 representing Anger, 5 representing Concern, and 4 representing Fear. These results show that emotions are not equally represented in our dataset. One possible explanation is that happy and confident facial expressions can be used for many different characters and situations, while emotions such as Fear and Anger may be more useful in specific situations. Another interesting finding is that although Happiness is the most common emotion, LEGO characters are not limited to traditional smiling faces. The presence of other emotions suggests that facial expressions can be used to represent different personalities, feelings, and situations. This variety may provide more opportunities for creativity and storytelling. This visualization is important for our research because it helps us understand the overall representation of emotions before exploring how they have changed over time. However, this graph only shows the number of different head designs in each emotional category, not the total number of copies produced or how common each emotion was during a specific year. Therefore, additional analysis over time is necessary to answer our main research question.
 
-#2: LEGO Facial Expressions Over Time
+# 2: LEGO Facial Expressions Over Time
+
 ```{r}
 #| label: fig-years_plot
 #| fig-cap: "Availability Periods of Popular LEGO Heads by Emotion"
@@ -133,12 +224,13 @@ ggplotly(years_plot, tooltip = "text") |>
   ")
 
 ```
+
 *Clicking an category listed in the key once will remove observations assigned to that category from the figure. Clicking on a category twice will isolate observations from that category.*
 
-This visualization helps us explore how LEGO facial expressions have changed over time by showing the first and last recorded years of different LEGO head designs. Each horizontal line represents an individual head design, and each color represents a different emotion. One of the most interesting findings is that Happiness has the earliest recorded year in our selected dataset, dating back to 1974. Fear appears as early as 1989, followed by Confidence in 1992 and Anger in 1999. Concern and Disdain appear later, with their earliest recorded designs dating back to 2009. This pattern suggests that the emotional expressions represented in our dataset have gradually expanded over time. While Happiness was already present in the earlier years, more emotional categories can be observed in later periods, particularly during the 2000s, 2010s, and 2020s. Another interesting observation is that some head designs have much longer periods between their first and last recorded years than others. For example, one happy head design was recorded from 1990 to 2015, a difference of 25 years. This may suggest that certain designs are versatile enough to be used across different characters and LEGO sets. In contrast, some designs have much shorter recorded periods, which could be related to specific characters, themes, or situations. The increasing variety of emotions in more recent years may also reflect changes in character design and storytelling, allowing LEGO characters to represent more complex personalities and feelings. This visualization is especially important because it directly addresses our research question about how LEGO facial expressions have changed over time. Our findings suggest that the selected LEGO designs have moved beyond traditional happy faces toward a wider range of emotional expressions. However, since our dataset only includes a selected group of LEGO heads, we cannot assume that these dates represent the first time LEGO ever introduced each emotion. Additionally, the lines show the first and last recorded years, but they do not necessarily mean that a design was available continuously during every year in between.
-In conclusion: When we compare both visualizations, we can better understand how LEGO facial expressions are represented and how they have developed over time. The first visualization shows that Happiness and Confidence are the most common emotions, representing more than 75% of the analyzed designs. However, the second visualization shows that other emotional categories appear in later periods of our dataset. Together, these findings suggest that although Happiness continues to play an important role in LEGO character design, the variety of facial expressions has expanded over time. This is interesting because facial expressions can help communicate a character's personality, feelings, and role in a story. A wider variety of emotions may provide more opportunities for creativity, imagination, and character representation. Overall, our exploratory data analysis suggests that the selected LEGO head designs have become more emotionally diverse over the years while maintaining the importance of traditional happy faces. Future research could compare the percentage of designs introduced in each emotional category by decade to better understand and confirm this pattern.
+This visualization helps us explore how LEGO facial expressions have changed over time by showing the first and last recorded years of different LEGO head designs. Each horizontal line represents an individual head design, and each color represents a different emotion. One of the most interesting findings is that Happiness has the earliest recorded year in our selected dataset, dating back to 1974. Fear appears as early as 1989, followed by Confidence in 1992 and Anger in 1999. Concern and Disdain appear later, with their earliest recorded designs dating back to 2009. This pattern suggests that the emotional expressions represented in our dataset have gradually expanded over time. While Happiness was already present in the earlier years, more emotional categories can be observed in later periods, particularly during the 2000s, 2010s, and 2020s. Another interesting observation is that some head designs have much longer periods between their first and last recorded years than others. For example, one happy head design was recorded from 1990 to 2015, a difference of 25 years. This may suggest that certain designs are versatile enough to be used across different characters and LEGO sets. In contrast, some designs have much shorter recorded periods, which could be related to specific characters, themes, or situations. The increasing variety of emotions in more recent years may also reflect changes in character design and storytelling, allowing LEGO characters to represent more complex personalities and feelings. This visualization is especially important because it directly addresses our research question about how LEGO facial expressions have changed over time. Our findings suggest that the selected LEGO designs have moved beyond traditional happy faces toward a wider range of emotional expressions. However, since our dataset only includes a selected group of LEGO heads, we cannot assume that these dates represent the first time LEGO ever introduced each emotion. Additionally, the lines show the first and last recorded years, but they do not necessarily mean that a design was available continuously during every year in between. In conclusion: When we compare both visualizations, we can better understand how LEGO facial expressions are represented and how they have developed over time. The first visualization shows that Happiness and Confidence are the most common emotions, representing more than 75% of the analyzed designs. However, the second visualization shows that other emotional categories appear in later periods of our dataset. Together, these findings suggest that although Happiness continues to play an important role in LEGO character design, the variety of facial expressions has expanded over time. This is interesting because facial expressions can help communicate a character's personality, feelings, and role in a story. A wider variety of emotions may provide more opportunities for creativity, imagination, and character representation. Overall, our exploratory data analysis suggests that the selected LEGO head designs have become more emotionally diverse over the years while maintaining the importance of traditional happy faces. Future research could compare the percentage of designs introduced in each emotional category by decade to better understand and confirm this pattern.
 
-#3: Distribution of LEGO Facial Expressions by Theme
+# 3: Distribution of LEGO Facial Expressions by Theme
+
 ```{r}
 theme_counts <- top_heads |>
   mutate(theme_name = na_if(theme_name, "None")) |>
@@ -148,6 +240,7 @@ theme_counts <- top_heads |>
 
 print(na.omit(theme_counts), n = 4)
 ```
+
 Each popular LEGO head in `top_heads` is assigned a value for `theme_name` according to the most common theme among all of the sets that the head appears in. There are 78 unique themes in `top_heads`; for simplicity, we selected the four themes which occurred most frequently to produce @fig-themes_barplot.
 
 ```{r}
