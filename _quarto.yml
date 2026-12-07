@@ -10,6 +10,7 @@ website:
         text: Home
       - Data Preparation.qmd
       - Exploratory Data Analysis.qmd
+      - statistical-analysis.qmd
       - Summary.qmd
   
       

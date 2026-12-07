@@ -1,0 +1,173 @@
+---
+title: "[Statistical Analysis]{.underline}"
+---
+
+## Emotions of LEGO Heads Over Time
+
+This section explores the distribution of LEGO facial expressions and how they have changed over time.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(knitr)
+
+heads <- read_csv("https://raw.githubusercontent.com/adleru05/Data-Wrangling-Project/main/top_100_heads.csv")
+
+heads <- heads %>%
+  select(-any_of("...1"))
+```
+## 
+
+## Descriptive Statistics
+
+Understanding the distribution of LEGO head copies.
+
+```{r}
+#| echo: false
+
+overall_stats <- data.frame(
+  Statistic = c("Mean", "Median", "Standard Deviation",
+                "Minimum", "Maximum", "IQR"),
+  Value = c(
+    mean(heads$total_copies),
+    median(heads$total_copies),
+    sd(heads$total_copies),
+    min(heads$total_copies),
+    max(heads$total_copies),
+    IQR(heads$total_copies)
+  )
+)
+
+kable(overall_stats, digits = 2)
+```
+
+```{r}
+#| echo: false
+
+ggplot(heads, aes(x = total_copies)) +
+  geom_histogram(bins = 15,
+                 fill = "steelblue",
+                 color = "white") +
+  labs(
+    title = "Distribution of LEGO Head Copies",
+    x = "Total Copies",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+
+**Key Findings**
+
+- The mean is considerably higher than the median.
+- The distribution is right-skewed.
+- A few designs have exceptionally high copy counts.
+- High variability exists across LEGO head designs.
+
+## Distribution of Emotions
+
+Comparing the distribution of LEGO head copies across different facial expressions.
+
+```{r}
+#| echo: false
+
+emotion_stats <- heads %>%
+  group_by(emotion) %>%
+  summarise(
+    Mean = mean(total_copies),
+    Median = median(total_copies),
+    SD = sd(total_copies)
+  )
+
+kable(emotion_stats, digits = 2,
+      col.names = c("Emotion", "Mean", "Median", "SD"))
+```
+
+```{r}
+#| echo: false
+
+ggplot(heads, aes(x = emotion, y = total_copies,
+                  fill = emotion)) +
+  geom_boxplot() +
+  labs(
+    title = "Distribution of Copies by Emotion",
+    x = "Emotion",
+    y = "Total Copies"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+**Key Findings**
+
+- Blank/No Face has the highest average copy count.
+- Happiness shows substantial variability.
+- Several emotion categories have similar medians.
+- Extreme values influence the average copy counts.
+
+## Emotional Trends Over Time
+
+Exploring when different LEGO facial expressions were first introduced.
+
+```{r}
+#| echo: false
+
+heads %>%
+  mutate(Decade = floor(first_year / 10) * 10) %>%
+  ggplot(aes(x = factor(Decade), fill = emotion)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Facial Expressions by Decade of Introduction",
+    x = "Decade",
+    y = "Percentage of Head Designs",
+    fill = "Emotion"
+  ) +
+  theme_minimal()
+```
+
+This visualization explores the proportion of different emotions based on the decade in which each LEGO head design first appeared in our dataset.
+
+### The Classic LEGO Smile
+
+The most frequently recorded LEGO head design in our dataset represents happiness.
+
+```{r}
+#| echo: false
+
+top_head <- heads %>%
+  slice_max(total_copies, n = 1) %>%
+  select(part_num, emotion, total_copies,
+         first_year, last_year)
+
+kable(top_head, col.names = c(
+  "Part Number", "Emotion", "Total Copies",
+  "First Year", "Last Year"
+))
+```
+
+The traditional smiling face stands out with 1,549 recorded copies, first appearing in 1978 and last recorded in 1993.
+
+## Key Findings
+
+The statistical analysis revealed several interesting patterns in LEGO facial expressions:
+
+- The distribution of LEGO head copies is right-skewed.
+- A small number of designs have exceptionally high copy counts.
+- Blank/No Face has the highest average copy count.
+- Happiness shows considerable variability across designs.
+- The classic smiling face has the highest individual recorded copy count.
+
+Overall, these findings provide a foundation for understanding the representation of different facial expressions and exploring their evolution over time.
+
+### Limitations
+
+- The analysis includes only 100 selected LEGO head designs.
+- Emotion classification may be subjective.
+- Total copy counts do not represent annual production.
+- The results may not represent all LEGO head designs.
