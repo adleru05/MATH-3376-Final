@@ -259,7 +259,7 @@ and **BrickLink Designer Program**.
 
 - [**Ninjago**](https://en.wikipedia.org/wiki/Lego_Ninjago) is an original theme introduced by Lego in 2011. The theme focuses on a group of six teenage ninjas. 
 - [**Star Wars**](https://en.wikipedia.org/wiki/Lego_Star_Wars) is a licensed theme based on the popular film series, *Star Wars*.
-- [**City**](https://en.wikipedia.org/wiki/Lego_City) is an original theme inspired by town and city life. The theme **Lego Town**
+- [**City**](https://en.wikipedia.org/wiki/Lego_City) is an original theme inspired by town and city life. 
 - [**BrickLink Designer Program**](https://en.wikipedia.org/wiki/BrickLink_Designer_Program) is a limited-time original theme that showcases builds designed by Lego fans. 
 
 
