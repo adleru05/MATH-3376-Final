@@ -15,6 +15,7 @@ website:
         text: Introduction
       - Data Preparation.qmd
       - Exploratory Data Analysis.qmd
+      - statistical-analysis.qmd
       - Summary.qmd
   
       
