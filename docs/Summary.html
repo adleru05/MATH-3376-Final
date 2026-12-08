@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.33">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,16 @@
 
 <title>Summary – Beyond the Smile</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -39,14 +45,14 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-bc185b5c5bdbcb35c2eb49d8a876ef70.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-01fbe853b7980beddfee3b159dd84a08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-08799928d293638fe9563d5c5a2794e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-01fbe853b7980beddfee3b159dd84a08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-faa6a4e2aabe4245d88ebe29e1d6b5f8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-8b348f4b4b74a528bf910da1e8c5139e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-faa6a4e2aabe4245d88ebe29e1d6b5f8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -271,6 +277,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Exploratory Data Analysis</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./statistical-analysis.html"> 
+<span class="menu-text"><u>Statistical Analysis</u></span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link active" href="./Summary.html" aria-current="page"> 
 <span class="menu-text">Summary</span></a>
   </li>  
@@ -322,7 +332,8 @@ ul.task-list li input[type="checkbox"] {
 
 <p>We wanted to explore trends in LEGO minifigure expression diversity, focusing on association with first and last years of appearance, range of release years, and themes. Investigating trends in toy design may reveal clues about how change in toy design, particularly character expression, may be associated with portrayed product trends or LEGO’s revised design choices over the years. The enormous popularity of LEGO and it’s status as an industry leader may provide further insights into toy industry trends.</p>
 <p>To explore our dataset, perform relevant analysis, and attain these insights, we used the <a href="https://rebrickable.com/downloads/">Rebrickable</a> dataset, which handily catalogues every official LEGO piece. Exploring our problem statement consisted of cleaning and joining our tables into a relevant dataframe, selecting appropriate variables, performing statistical analyses using summary stats, and illustrating the relationships our data has with our chosen variables.</p>
-<p>The statistical analysis revealed interesting patterns in the distribution of LEGO facial expressions across 100 different head designs. The data showed a right-skewed distribution, indicating that a small number of designs had significantly higher copy counts than others. Surprisingly, the Blank or No Face category had the highest average, while a happy face introduced in 1978 had the highest individual copy count. Descriptive statistics, histograms, and boxplots helped identify differences and variability across emotion categories. These findings provide a foundation for understanding the evolution of LEGO facial expressions and exploring how character design and emotional representation have changed over time.</p>
+<p>The statistical analysis revealed interesting patterns in the distribution of LEGO facial expressions across 100 different head designs. The data showed a right-skewed distribution, indicating that a small number of designs had significantly higher copy counts than others. Surprisingly, the Blank or No Face category had the highest average, while a happy face introduced in 1978 had the highest individual copy count. Descriptive statistics, histograms, and boxplots helped identify differences and variability across emotion categories. These findings provide a foundation for understanding the evolution of LEGO facial expressions and exploring how character design and emotional representation have changed over time. Additionally, our analysis shows that, among the most common lego heads, those displaying negative emotions like anger, disdain, and concern generally began to emerge only after the start of the 21st century. Emotions like happiness and confidence that have been historically dominant are still common, but are no longer ubiquitous. These results indicate that the range of emotions presented on commonly used LEGO heads is expanding over time.</p>
+<p>There are several limitations that impact the scope of our findings. Our analysis is based on a subset of LEGO heads that appear frequently in sets, and may not be representative of all LEGO heads. Each unique LEGO head was manually sorted into a single emotional category; our results are limited as they fail to recognize the nuances that characterize particular LEGO facial expressions. Dual-sided heads, which were first introduced in 2001, are not included in our study. However, an analysis including dual-sided heads could make for an interesting future study.</p>
 
 
 
@@ -391,13 +402,14 @@ ul.task-list li input[type="checkbox"] {
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
