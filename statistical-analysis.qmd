@@ -48,12 +48,12 @@ kable(overall_stats, digits = 2)
 #| echo: false
 
 ggplot(heads, aes(x = total_copies)) +
-  geom_histogram(bins = 15,
-                 fill = "steelblue",
+  geom_histogram(bins = 15, fill = "steelblue",
                  color = "white") +
+  scale_x_log10() +
   labs(
     title = "Distribution of LEGO Head Copies",
-    x = "Total Copies",
+    x = "Total Copies (Log Scale)",
     y = "Frequency"
   ) +
   theme_minimal()
@@ -88,18 +88,18 @@ kable(emotion_stats, digits = 2,
 ```{r}
 #| echo: false
 
-ggplot(heads, aes(x = emotion, y = total_copies,
-                  fill = emotion)) +
+ggplot(heads, aes(x = emotion, y = total_copies, fill = emotion)) +
   geom_boxplot() +
+  scale_y_log10() +
   labs(
     title = "Distribution of Copies by Emotion",
     x = "Emotion",
-    y = "Total Copies"
+    y = "Total Copies (Log Scale)"
   ) +
   theme_minimal() +
   theme(
-    legend.position = "none",
-    axis.text.x = element_text(angle = 45, hjust = 1)
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "none"
   )
 ```
 
