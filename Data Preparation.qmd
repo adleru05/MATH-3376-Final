@@ -209,7 +209,7 @@ minifig_head_years <- all_heads_100 |> #get heads in minifigs
 all_years <- bind_rows(direct_head_set_years, minifig_head_years) |> #combine to get all minifig heads
     filter(!is.na(year)) |>
     group_by(part_num) |>
-    summarize(
+    reframe( #use reframe instead of summarize to silence warning
         first_year = min(year),
         last_year = max(year), theme_id = theme_id) #We will include themes
     
